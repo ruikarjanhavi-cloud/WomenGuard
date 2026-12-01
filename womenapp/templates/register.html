@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+
+<title>WomenGuard Registration</title>
+
+<style>
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #ff4b7d, #8e44ad);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .container {
+        width: 450px;
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+        text-align: center;
+        color: #d81b60;
+        margin-bottom: 5px;
+    }
+
+    .subtitle {
+        text-align: center;
+        color: #777;
+        margin-bottom: 20px;
+    }
+
+    label {
+        font-weight: bold;
+        display: block;
+        margin-top: 12px;
+        margin-bottom: 5px;
+    }
+
+    input {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 15px;
+    }
+
+    input:focus {
+        border-color: #d81b60;
+        outline: none;
+    }
+
+    .camera-box {
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    video {
+        width: 100%;
+        height: 230px;
+        object-fit: cover;
+        border-radius: 12px;
+        background: #222;
+    }
+
+    canvas {
+        display: none;
+    }
+
+    #photoPreview {
+        display: none;
+        width: 160px;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 50%;
+        margin: 15px auto;
+        border: 4px solid #d81b60;
+    }
+
+    .camera-btn {
+        width: 100%;
+        margin-top: 10px;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #8e44ad;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .camera-btn:hover {
+        background: #6c3483;
+    }
+
+    .submit-btn {
+        width: 100%;
+        margin-top: 20px;
+        padding: 13px;
+        border: none;
+        border-radius: 8px;
+        background: #d81b60;
+        color: white;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .submit-btn:hover {
+        background: #ad1457;
+    }
+
+    .message {
+        background: #e8f5e9;
+        color: #2e7d32;
+        padding: 10px;
+        border-radius: 8px;
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    /* Already have account */
+
+    .login-link {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .login-link a {
+        color: #d81b60;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .login-link a:hover {
+        text-decoration: underline;
+    }
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🛡 WomenGuard</h1>
+
+<div class="subtitle">
+    Create your safety account
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="message">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    <label>Username</label>
+    <input
+        type="text"
+        name="username"
+        placeholder="Enter username"
+        required
+    >
+
+    <label>Email</label>
+    <input
+        type="email"
+        name="email"
+        placeholder="Enter email"
+        required
+    >
+
+    <label>Password</label>
+    <input
+        type="password"
+        name="password"
+        placeholder="Enter password"
+        required
+    >
+
+    <label>Mobile Number</label>
+    <input
+        type="tel"
+        name="phone"
+        placeholder="10 digit mobile number"
+        maxlength="10"
+        pattern="[0-9]{10}"
+        required
+    >
+
+    <label>Emergency Contact</label>
+    <input
+        type="tel"
+        name="emergency_contact"
+        placeholder="10 digit emergency number"
+        maxlength="10"
+        pattern="[0-9]{10}"
+        required
+    >
+
+    <!-- CAMERA -->
+
+    <div class="camera-box">
+
+        <label>Live Photo</label>
+
+        <video id="video" autoplay></video>
+
+        <canvas id="canvas"></canvas>
+
+        <img id="photoPreview">
+
+        <button
+            type="button"
+            class="camera-btn"
+            onclick="capturePhoto()">
+            📸 Capture Photo
+        </button>
+
+        <input
+            type="hidden"
+            name="photo"
+            id="photo"
+        >
+
+    </div>
+
+    <button
+        type="submit"
+        class="submit-btn">
+        Create Account
+    </button>
+
+</form>
+
+<!-- LOGIN LINK -->
+
+<div class="login-link">
+    Already have an account?
+    <a href="{% url 'login' %}">Login</a>
+</div>
+
+</div>
+
+<script>
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const preview = document.getElementById("photoPreview");
+const photoInput = document.getElementById("photo");
+
+
+/* Start Camera */
+
+navigator.mediaDevices.getUserMedia({
+    video: true
+})
+.then(function(stream) {
+
+    video.srcObject = stream;
+
+})
+.catch(function(error) {
+
+    alert("Camera access denied or camera not available.");
+
+});
+
+
+/* Capture Photo */
+
+function capturePhoto() {
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const context = canvas.getContext("2d");
+
+    context.drawImage(
+        video,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    const imageData = canvas.toDataURL("image/jpeg");
+
+    photoInput.value = imageData;
+
+    preview.src = imageData;
+
+    preview.style.display = "block";
+
+    alert("Photo captured successfully!");
+
+}
+
+</script>
+
+</body>
+</html>

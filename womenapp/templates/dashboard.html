@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WomenGuard | Safety Dashboard</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #f40b55;
+            --primary-dark: #c90043;
+            --pink-soft: #fff0f5;
+            --purple: #7952d6;
+            --ink: #202238;
+            --muted: #7d8197;
+            --canvas: #f7f7fc;
+            --border: #ececf4;
+            --success: #168b68;
+            --shadow: 0 12px 34px rgba(42,34,74,.07);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            font-family: 'DM Sans', Arial, sans-serif;
+            background:
+                radial-gradient(circle at 92% 4%, rgba(244,11,85,.08), transparent 24rem),
+                radial-gradient(circle at 2% 38%, rgba(121,82,214,.055), transparent 25rem),
+                var(--canvas);
+            line-height: 1.6;
+        }
+
+        button, input { font: inherit; }
+
+        a {
+            transition: color .25s ease, background .25s ease,
+                transform .25s ease, box-shadow .25s ease;
+        }
+
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            min-height: 78px;
+            padding: 16px clamp(18px, 5vw, 68px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            color: white;
+            background: linear-gradient(112deg, #f40b55, #d91d73 53%, #7952d6);
+            box-shadow: 0 8px 28px rgba(190,20,91,.18);
+        }
+
+        .header h1 {
+            margin: 0;
+            font: 800 clamp(21px, 2.2vw, 29px)/1.2 'Manrope', sans-serif;
+        }
+
+        .logout {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 17px;
+            border-radius: 12px;
+            background: white;
+            color: var(--primary-dark);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .logout:hover { transform: translateY(-2px); }
+
+        .container {
+            width: min(1180px, calc(100% - 36px));
+            margin: 30px auto 60px;
+        }
+
+        .message {
+            padding: 13px 17px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .message.success {
+            color: #176e51;
+            background: #eafaf3;
+        }
+
+        .message.error {
+            color: #b4233d;
+            background: #fff0f1;
+        }
+
+        .profile {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            margin-bottom: 24px;
+            padding: clamp(22px, 4vw, 36px);
+            border: 1px solid white;
+            border-radius: 24px;
+            background: linear-gradient(120deg, white 58%, #fff0f6);
+            box-shadow: var(--shadow);
+            animation: riseIn .6s ease both;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            flex: 0 0 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 24px;
+            border: 4px solid white;
+            outline: 2px solid #ffc2d5;
+            background: linear-gradient(135deg, #fee7ee, #f7eaff);
+            box-shadow: 0 9px 22px rgba(244,11,85,.15);
+            font-size: 42px;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .info { min-width: 0; }
+
+        .info::before {
+            content: 'YOUR SAFETY PROFILE';
+            display: block;
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+        }
+
+        .info p {
+            margin: 5px 0;
+            color: #5e6178;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .info p b {
+            display: inline-block;
+            min-width: 130px;
+            color: var(--ink);
+        }
+
+        .edit-profile-btn {
+            display: inline-flex;
+            margin-top: 14px;
+            padding: 10px 17px;
+            border-radius: 11px;
+            background: linear-gradient(110deg, var(--primary), #d72883);
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .card-container {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0,1fr));
+            gap: 19px;
+        }
+
+        .card {
+            position: relative;
+            overflow: hidden;
+            min-width: 0;
+            min-height: 235px;
+            padding: 24px;
+            border: 1px solid #eeeef6;
+            border-radius: 21px;
+            background: white;
+            box-shadow: 0 8px 24px rgba(42,34,74,.055);
+            animation: riseIn .6s ease both;
+            transition: transform .3s ease, box-shadow .3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 32px rgba(42,34,74,.1);
+        }
+
+        .card h3 {
+            margin: 0 0 9px;
+            font: 800 19px/1.4 'Manrope', sans-serif;
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .sos {
+            color: white;
+            border: 0;
+            background: linear-gradient(145deg, #f40b55, #d5104d 62%, #a90d55);
+            animation: riseIn .6s ease both, pulse 3s ease-in-out 1s infinite;
+        }
+
+        .sos h3, .sos p { color: white; }
+
+        .sos-button, .action-button, .add-button,
+        .delete-button, .map-button {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: 0;
+            border-radius: 11px;
+            padding: 11px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+        .sos-button {
+            margin-top: 12px;
+            background: white;
+            color: #cf0648;
+        }
+
+        .action-button, .add-button {
+            margin-top: 12px;
+            color: white;
+            background: linear-gradient(110deg, var(--primary), #cc2788);
+        }
+
+        .sos-button:hover, .action-button:hover,
+        .add-button:hover, .map-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(244,11,85,.2);
+        }
+
+        #locationText, #voiceStatus, #voiceTranscript {
+            overflow-wrap: anywhere;
+            font-size: 12px;
+        }
+
+        #voiceStatus {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #f8f5ff;
+            color: #514477;
+        }
+
+        .voice-active {
+            border: 1px solid #b8eed9 !important;
+            background: #eafaf3 !important;
+            color: #176e51 !important;
+        }
+
+        .voice-error {
+            background: #fff0f1 !important;
+            color: #b4233d !important;
+        }
+
+        #mapLink {
+            display: none;
+            color: var(--purple);
+            font-size: 12px;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .section {
+            margin-top: 24px;
+            padding: clamp(20px, 3vw, 29px);
+            border: 1px solid #eeeef6;
+            border-radius: 22px;
+            background: white;
+            box-shadow: var(--shadow);
+            animation: riseIn .7s ease both;
+        }
+
+        .section h2 {
+            margin: 0 0 6px;
+            font: 800 clamp(19px, 2vw, 23px)/1.4 'Manrope', sans-serif;
+        }
+
+        .section > p {
+            margin: 6px 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .contact-form {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0,1fr)) auto;
+            gap: 10px;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .contact-form input {
+            width: 100%;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #e7e7f0;
+            border-radius: 10px;
+            outline: none;
+            background: #fbfbfe;
+            font-size: 13px;
+        }
+
+        .contact-form input:focus {
+            border-color: #f58bad;
+            box-shadow: 0 0 0 3px rgba(244,11,85,.08);
+        }
+
+        .add-button { margin-top: 0; white-space: nowrap; }
+
+        .contact-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0,1fr));
+            gap: 14px;
+            margin-top: 21px;
+        }
+
+        .contact-card {
+            padding: 18px;
+            border: 1px solid #eeeef6;
+            border-top: 3px solid var(--primary);
+            border-radius: 16px;
+            background: linear-gradient(145deg, white, #fffafd);
+        }
+
+        .contact-card h3 {
+            margin: 0 0 10px;
+            font: 800 16px 'Manrope', sans-serif;
+            overflow-wrap: anywhere;
+        }
+
+        .contact-card p, .history-item p {
+            color: var(--muted);
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .delete-button {
+            width: 100%;
+            margin-top: 10px;
+            color: #c62845;
+            background: #fff0f2;
+            border: 1px solid #ffdce2;
+        }
+
+        .delete-button:hover {
+            color: white;
+            background: #d92346;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-top: 13px;
+            padding: 19px;
+            border: 1px solid #eeeaf5;
+            border-radius: 15px;
+            background: linear-gradient(120deg, #fff7fa, #faf8ff);
+        }
+
+        .history-info { min-width: 0; }
+
+        .history-title {
+            color: #c9164f;
+            font: 800 16px 'Manrope', sans-serif;
+        }
+
+        .map-button {
+            color: white;
+            background: linear-gradient(110deg, #7952d6, #9b66e8);
+            white-space: nowrap;
+        }
+
+        .no-history {
+            margin-top: 15px;
+            padding: 25px 18px;
+            border: 1px dashed #e6dce9;
+            border-radius: 14px;
+            text-align: center;
+            color: var(--muted);
+            background: #fcfaff;
+        }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(13px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 12px 28px rgba(244,11,85,.22); }
+            50% { box-shadow: 0 14px 35px rgba(244,11,85,.38); }
+        }
+
+        @media (max-width: 900px) {
+            .card-container { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            .contact-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            .contact-form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        }
+
+        @media (max-width: 600px) {
+            .header { min-height: 70px; padding: 13px 15px; }
+            .header h1 { font-size: 20px; }
+            .logout { padding: 9px 12px; font-size: 12px; }
+            .container { width: calc(100% - 22px); margin: 15px auto 30px; }
+            .profile { flex-direction: column; align-items: flex-start; gap: 17px; }
+            .avatar { width: 100px; height: 100px; flex-basis: 100px; }
+            .info p b { min-width: 110px; }
+            .card-container, .contact-list, .contact-form { grid-template-columns: 1fr; }
+            .card { min-height: auto; padding: 21px; }
+            .section { margin-top: 16px; padding: 19px 15px; }
+            .history-item { flex-direction: column; align-items: stretch; }
+            .map-button { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>🛡 WomenGuard</h1>
+        <a href="{% url 'logout' %}" class="logout">Logout ↗</a>
+    </header>
+
+    <main class="container">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- PROFILE -->
+
+        <section class="profile">
+
+            <div class="avatar">
+                {% if profile.photo %}
+                    <img src="{{ profile.photo.url }}" alt="Profile Photo">
+                {% else %}
+                    👩
+                {% endif %}
+            </div>
+
+            <div class="info">
+                <p><b>Username:</b> {{ request.user.username }}</p>
+                <p><b>Email:</b> {{ request.user.email }}</p>
+                <p><b>Mobile:</b> {{ profile.phone }}</p>
+                <p><b>Emergency Contact:</b> {{ profile.emergency_contact }}</p>
+
+                <a href="{% url 'edit_profile' %}" class="edit-profile-btn">
+                    ✏️ Edit Profile
+                </a>
+            </div>
+
+        </section>
+
+        <!-- FEATURE CARDS -->
+
+        <section class="card-container">
+
+            <!-- MANUAL SOS: KEPT AS BACKUP -->
+
+            <div class="card sos">
+                <h3>🚨 SOS Emergency</h3>
+                <p>
+                    Use this emergency button if voice recognition is unavailable.
+                </p>
+
+                <form method="POST" action="{% url 'sos' %}" id="sosForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="latitude" id="latitude">
+                    <input type="hidden" name="longitude" id="longitude">
+
+                    <button type="button" class="sos-button" onclick="sendSOS()">
+                        🚨 SEND SOS
+                    </button>
+                </form>
+            </div>
+
+            <!-- LOCATION -->
+
+            <div class="card">
+                <h3>📍 My Location</h3>
+                <p>Get your current location and open it on Google Maps.</p>
+
+                <button type="button" class="action-button" onclick="getLocation()">
+                    📍 Get Location
+                </button>
+
+                <p id="locationText"></p>
+
+                <a id="mapLink" href="#" target="_blank" rel="noopener">
+                    🗺️ Open Location in Google Maps
+                </a>
+            </div>
+
+            <!-- AUTOMATIC VOICE SAFETY -->
+
+            <div class="card">
+                <h3>🎤 Automatic Voice Safety</h3>
+
+                <p>
+                    Voice monitoring starts automatically when supported.
+                    Say <b>HELP</b> or <b>SOS</b> to activate the emergency process.
+                </p>
+
+                <p id="voiceStatus" role="status" aria-live="polite">
+                    ⏳ Preparing voice monitoring...
+                </p>
+
+                <p id="voiceTranscript"></p>
+
+                <button
+                    type="button"
+                    class="action-button"
+                    id="voiceRetryButton"
+                    onclick="startVoiceMonitoring()"
+                    style="display:none;"
+                >
+                    🔄 Retry Microphone
+                </button>
+            </div>
+
+        </section>
+
+        <!-- EMERGENCY CONTACTS -->
+
+        <section class="section">
+            <h2>📞 Emergency Contacts</h2>
+            <p>Add people who should be contacted during an emergency.</p>
+
+            <form
+                method="POST"
+                action="{% url 'add_emergency_contact' %}"
+                class="contact-form"
+            >
+                {% csrf_token %}
+
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Contact Name"
+                    required
+                >
+
+                <input
+                    type="text"
+                    name="phone"
+                    placeholder="10 Digit Mobile Number"
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    required
+                >
+
+                <input
+                    type="text"
+                    name="relation"
+                    placeholder="Relation"
+                    required
+                >
+
+                <button type="submit" class="add-button">
+                    ➕ Add Contact
+                </button>
+            </form>
+
+            {% if emergency_contacts %}
+                <div class="contact-list">
+
+                    {% for contact in emergency_contacts %}
+                        <div class="contact-card">
+                            <h3>👤 {{ contact.name }}</h3>
+                            <p>📞 <b>Phone:</b> {{ contact.phone }}</p>
+                            <p>❤️ <b>Relation:</b> {{ contact.relation }}</p>
+
+                            <form
+                                method="POST"
+                                action="{% url 'delete_emergency_contact' contact.id %}"
+                                onsubmit="return confirm('Are you sure you want to delete this contact?');"
+                            >
+                                {% csrf_token %}
+                                <button type="submit" class="delete-button">
+                                    🗑️ Delete Contact
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+
+                </div>
+            {% else %}
+                <div class="no-history">No emergency contacts added yet.</div>
+            {% endif %}
+        </section>
+
+        <!-- SOS HISTORY -->
+
+        <section class="section">
+            <h2>🚨 SOS History</h2>
+
+            {% if sos_alerts %}
+                {% for alert in sos_alerts %}
+                    <div class="history-item">
+
+                        <div class="history-info">
+                            <div class="history-title">
+                                🚨 SOS Alert #{{ forloop.counter }}
+                            </div>
+
+                            <p><b>📅 Date:</b> {{ alert.created_at|date:"d M Y" }}</p>
+                            <p><b>🕐 Time:</b> {{ alert.created_at|date:"h:i A" }}</p>
+                            <p><b>📍 Latitude:</b> {{ alert.latitude }}</p>
+                            <p><b>📍 Longitude:</b> {{ alert.longitude }}</p>
+                        </div>
+
+                        {% if alert.latitude and alert.longitude %}
+                            <a
+                                href="https://www.google.com/maps?q={{ alert.latitude }},{{ alert.longitude }}"
+                                target="_blank"
+                                rel="noopener"
+                                class="map-button"
+                            >
+                                🗺️ View Location
+                            </a>
+                        {% endif %}
+
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-history">
+                    <p>No SOS alerts yet.</p>
+                </div>
+            {% endif %}
+        </section>
+
+    </main>
+
+    <script>
+        /*
+         * IMPORTANT:
+         * This browser-side code submits the existing Django SOS form.
+         * Actual SMS delivery must be implemented in views.py using an SMS gateway.
+         */
+
+        let voiceRecognition = null;
+        let voiceMonitoringEnabled = false;
+        let sosTriggered = false;
+        let restartTimer = null;
+        let lastCommandTime = 0;
+        let alarmContext = null;
+        let alarmInterval = null;
+
+        const COMMAND_COOLDOWN = 10000;
+        const RESTART_DELAY = 1500;
+
+        function updateVoiceStatus(message, type = "") {
+            const status = document.getElementById("voiceStatus");
+
+            if (!status) return;
+
+            status.textContent = message;
+            status.classList.remove("voice-active", "voice-error");
+
+            if (type === "active") {
+                status.classList.add("voice-active");
+            } else if (type === "error") {
+                status.classList.add("voice-error");
+            }
+        }
+
+        /* SEND SOS AND TRY TO CAPTURE LOCATION */
+
+        function sendSOS() {
+            const form = document.getElementById("sosForm");
+
+            if (!form) return;
+
+            // Avoid submitting the form repeatedly.
+            if (form.dataset.submitting === "true") return;
+
+            form.dataset.submitting = "true";
+
+            const submitForm = function () {
+                form.requestSubmit();
+            };
+
+            if (!navigator.geolocation) {
+                // Send the SOS even if location is unavailable.
+                updateVoiceStatus(
+                    "🚨 Sending SOS without location because location is unavailable.",
+                    "error"
+                );
+                submitForm();
+                return;
+            }
+
+            updateVoiceStatus("📍 Getting location for the SOS alert...");
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    document.getElementById("latitude").value =
+                        position.coords.latitude;
+
+                    document.getElementById("longitude").value =
+                        position.coords.longitude;
+
+                    updateVoiceStatus(
+                        "🚨 SOS activated. Submitting emergency request..."
+                    );
+
+                    submitForm();
+                },
+                function () {
+                    // Location permission failure must not block SOS.
+                    updateVoiceStatus(
+                        "🚨 Sending SOS without location. Location permission was unavailable.",
+                        "error"
+                    );
+
+                    submitForm();
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        /* GET LOCATION MANUALLY */
+
+        function getLocation() {
+            const locationText = document.getElementById("locationText");
+            const mapLink = document.getElementById("mapLink");
+
+            if (!navigator.geolocation) {
+                locationText.textContent = "❌ Location is not supported.";
+                return;
+            }
+
+            locationText.textContent = "Getting location...";
+
+            navigator.geolocation.getCurrentPosition(
+                function (position) {
+                    const latitude = position.coords.latitude;
+                    const longitude = position.coords.longitude;
+
+                    locationText.textContent =
+                        "📍 Location captured successfully!";
+
+                    mapLink.href =
+                        "https://www.google.com/maps?q=" +
+                        latitude + "," + longitude;
+
+                    mapLink.style.display = "inline-block";
+                },
+                function () {
+                    locationText.textContent =
+                        "❌ Location unavailable. Check browser permission.";
+                },
+                {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                }
+            );
+        }
+
+        /* AUTOMATIC VOICE MONITORING */
+
+        function startVoiceMonitoring() {
+            if (voiceMonitoringEnabled || sosTriggered) {
+                return;
+            }
+
+            const SpeechRecognition =
+                window.SpeechRecognition ||
+                window.webkitSpeechRecognition;
+
+            const retryButton =
+                document.getElementById("voiceRetryButton");
+
+            if (!SpeechRecognition) {
+                updateVoiceStatus(
+                    "❌ Voice recognition is not supported by this browser. Try a supported browser.",
+                    "error"
+                );
+
+                retryButton.style.display = "inline-flex";
+                return;
+            }
+
+            voiceMonitoringEnabled = true;
+            retryButton.style.display = "none";
+
+            voiceRecognition = new SpeechRecognition();
+            voiceRecognition.lang = "en-IN";
+            voiceRecognition.continuous = true;
+            voiceRecognition.interimResults = false;
+            voiceRecognition.maxAlternatives = 1;
+
+            voiceRecognition.onstart = function () {
+                updateVoiceStatus(
+                    "🟢 Voice monitoring is active. Say HELP or SOS.",
+                    "active"
+                );
+            };
+
+            voiceRecognition.onresult = function (event) {
+                for (
+                    let i = event.resultIndex;
+                    i < event.results.length;
+                    i++
+                ) {
+                    if (!event.results[i].isFinal) continue;
+
+                    const speech = event.results[i][0].transcript
+                        .toLowerCase()
+                        .trim();
+
+                    document.getElementById("voiceTranscript").textContent =
+                        "Recognized speech: " + speech;
+
+                    const now = Date.now();
+
+                    if (now - lastCommandTime < COMMAND_COOLDOWN) {
+                        continue;
+                    }
+
+                    // Match the complete keywords, not partial words.
+                    if (/\b(sos|help)\b/i.test(speech)) {
+                        lastCommandTime = now;
+                        triggerAutomaticSOS();
+                        return;
+                    }
+                }
+            };
+
+            voiceRecognition.onerror = function (event) {
+                updateVoiceStatus(
+                    "⚠️ Voice recognition error: " +
+                    event.error +
+                    ". Check microphone permission and browser support.",
+                    "error"
+                );
+
+                if (
+                    event.error === "not-allowed" ||
+                    event.error === "service-not-allowed"
+                ) {
+                    voiceMonitoringEnabled = false;
+                    retryButton.style.display = "inline-flex";
+                }
+            };
+
+            voiceRecognition.onend = function () {
+                if (voiceMonitoringEnabled && !sosTriggered) {
+                    clearTimeout(restartTimer);
+
+                    restartTimer = setTimeout(function () {
+                        if (
+                            !voiceMonitoringEnabled ||
+                            sosTriggered ||
+                            !voiceRecognition
+                        ) {
+                            return;
+                        }
+
+                        try {
+                            voiceRecognition.start();
+                        } catch (error) {
+                            // The browser may already be restarting.
+                        }
+                    }, RESTART_DELAY);
+                }
+            };
+
+            try {
+                voiceRecognition.start();
+            } catch (error) {
+                voiceMonitoringEnabled = false;
+
+                updateVoiceStatus(
+                    "⚠️ Could not start voice monitoring. Press Retry Microphone.",
+                    "error"
+                );
+
+                retryButton.style.display = "inline-flex";
+            }
+        }
+
+        /* SOS DETECTED */
+
+        function triggerAutomaticSOS() {
+            if (sosTriggered) return;
+
+            sosTriggered = true;
+            voiceMonitoringEnabled = false;
+
+            clearTimeout(restartTimer);
+
+            updateVoiceStatus(
+                "🚨 SOS command detected! Starting alarm and emergency process.",
+                "error"
+            );
+
+            if (voiceRecognition) {
+                try {
+                    voiceRecognition.stop();
+                } catch (error) {
+                    // Recognition may already have stopped.
+                }
+            }
+
+            startEmergencyAlarm();
+            sendSOS();
+        }
+
+        /* LOCAL BROWSER ALARM */
+
+        function startEmergencyAlarm() {
+            const AudioContextClass =
+                window.AudioContext || window.webkitAudioContext;
+
+            if (!AudioContextClass) {
+                return;
+            }
+
+            try {
+                alarmContext = new AudioContextClass();
+
+                alarmContext.resume().then(function () {
+                    playAlarmTone();
+                }).catch(function () {
+                    updateVoiceStatus(
+                        "🚨 SOS activated. Browser blocked alarm audio.",
+                        "error"
+                    );
+                });
+
+                alarmInterval = setInterval(function () {
+                    if (
+                        alarmContext &&
+                        alarmContext.state !== "closed"
+                    ) {
+                        playAlarmTone();
+                    }
+                }, 1200);
+
+                // Stop the local alarm after 30 seconds.
+                setTimeout(stopEmergencyAlarm, 30000);
+
+            } catch (error) {
+                updateVoiceStatus(
+                    "🚨 SOS activated, but the alarm could not start.",
+                    "error"
+                );
+            }
+        }
+
+        function playAlarmTone() {
+            if (!alarmContext) return;
+
+            try {
+                const oscillator = alarmContext.createOscillator();
+                const gain = alarmContext.createGain();
+
+                oscillator.type = "sawtooth";
+                oscillator.frequency.value = 880;
+                gain.gain.value = 0.15;
+
+                oscillator.connect(gain);
+                gain.connect(alarmContext.destination);
+
+                oscillator.start();
+                oscillator.stop(alarmContext.currentTime + 0.35);
+
+            } catch (error) {
+                // Audio may be blocked by the browser.
+            }
+        }
+
+        function stopEmergencyAlarm() {
+            if (alarmInterval) {
+                clearInterval(alarmInterval);
+                alarmInterval = null;
+            }
+
+            if (alarmContext && alarmContext.state !== "closed") {
+                alarmContext.close().catch(function () {});
+            }
+
+            alarmContext = null;
+        }
+
+        /*
+         * Attempt automatic startup when the dashboard loads.
+         * Some browsers require a user gesture before enabling microphone
+         * access or audio, so check the status shown on the page.
+         */
+
+        window.addEventListener("load", function () {
+            updateVoiceStatus(
+                "🎤 Trying to start automatic voice monitoring..."
+            );
+
+            startVoiceMonitoring();
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WomenGuard - Edit Profile</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fff1f4;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #d90429;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .card h2 {
+            text-align: center;
+            color: #d90429;
+            margin-bottom: 25px;
+        }
+
+        .profile-photo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-photo img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #d90429;
+        }
+
+        .no-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #ffe5ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+            font-size: 50px;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #d90429;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .update-btn {
+            flex: 1;
+            border: none;
+            padding: 13px;
+            background: #d90429;
+            color: white;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .update-btn:hover {
+            background: #b80322;
+        }
+
+        .back-btn {
+            flex: 1;
+            padding: 13px;
+            background: #333;
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #222;
+        }
+
+        .note {
+            margin-top: 8px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+
+            .container {
+                width: 94%;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <div class="header">
+
+        <h1>🛡️ WomenGuard</h1>
+
+    </div>
+
+
+    <div class="container">
+
+        <div class="card">
+
+            <h2>✏️ Edit Profile</h2>
+
+
+            <div class="profile-photo">
+
+                {% if profile.photo %}
+
+                    <img
+                        src="{{ profile.photo.url }}"
+                        alt="Profile Photo"
+                    >
+
+                {% else %}
+
+                    <div class="no-photo">
+                        👤
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                {% csrf_token %}
+
+
+                <label>
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    value="{{ request.user.username }}"
+                    readonly
+                >
+
+
+                <label>
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    value="{{ request.user.email }}"
+                    placeholder="Enter email"
+                >
+
+
+                <label>
+                    Mobile Number
+                </label>
+
+                <input
+                    type="text"
+                    name="phone"
+                    value="{{ profile.phone }}"
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                    required
+                >
+
+
+                <label>
+                    Emergency Contact
+                </label>
+
+                <input
+                    type="text"
+                    name="emergency_contact"
+                    value="{{ profile.emergency_contact }}"
+                    maxlength="10"
+                    pattern="[0-9]{10}"
+                >
+
+
+                <label>
+                    Change Profile Photo
+                </label>
+
+                <input
+                    type="file"
+                    name="photo"
+                    accept="image/*"
+                >
+
+                <div class="note">
+                    Select a new photo only if you want to change your current profile photo.
+                </div>
+
+
+                <div class="buttons">
+
+                    <button
+                        type="submit"
+                        class="update-btn"
+                    >
+                        💾 Update Profile
+                    </button>
+
+
+                    <a
+                        href="{% url 'dashboard' %}"
+                        class="back-btn"
+                    >
+                        ← Back
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+</body>
+
+</html>

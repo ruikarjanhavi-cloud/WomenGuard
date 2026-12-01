@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WomenGuard - Emergency Contacts</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #fff1f4;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: #d90429;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin: 40px auto;
+        }
+
+        .alert-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        .alert-box h2 {
+            color: #d90429;
+            margin-bottom: 10px;
+        }
+
+        .location {
+            background: #ffe5ea;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .contact-card {
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .contact-info h3 {
+            margin: 0 0 8px 0;
+            color: #333;
+        }
+
+        .contact-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .whatsapp-btn:hover {
+            background: #1ebe5d;
+        }
+
+        .dashboard-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 25px;
+            background: #333;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        @media(max-width:600px) {
+
+            .contact-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .whatsapp-btn {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="header">
+
+        <h1>🚨 WomenGuard SOS</h1>
+
+    </div>
+
+
+    <div class="container">
+
+        <div class="alert-box">
+
+            <h2>SOS Alert Created!</h2>
+
+            <p>
+                Your emergency alert has been saved.
+            </p>
+
+            <div class="location">
+
+                <strong>📍 Current Location</strong>
+
+                <p>
+                    Latitude: {{ latitude }}
+                </p>
+
+                <p>
+                    Longitude: {{ longitude }}
+                </p>
+
+                <a
+                    href="https://www.google.com/maps?q={{ latitude }},{{ longitude }}"
+                    target="_blank"
+                >
+                    Open Location in Google Maps
+                </a>
+
+            </div>
+
+            <h3>
+                📱 Emergency Contacts
+            </h3>
+
+            <p>
+                Send the emergency message to your contacts:
+            </p>
+
+
+            {% for contact in contacts %}
+
+            <div class="contact-card">
+
+                <div class="contact-info">
+
+                    <h3>
+                        {{ contact.name }}
+                    </h3>
+
+                    <p>
+                        📞 {{ contact.phone }}
+                    </p>
+
+                    <p>
+                        👤 {{ contact.relation }}
+                    </p>
+
+                </div>
+
+
+                <a
+                    href="{{ contact.whatsapp_url }}"
+                    target="_blank"
+                    class="whatsapp-btn"
+                >
+                    💬 Send WhatsApp
+                </a>
+
+            </div>
+
+            {% empty %}
+
+            <p>
+                No emergency contacts found.
+            </p>
+
+            {% endfor %}
+
+
+            <a
+                href="{% url 'dashboard' %}"
+                class="dashboard-btn"
+            >
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
+

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>WomenGuard - Admin Dashboard</title>
+
+<style>
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: #f7eef5;
+        color: #333;
+    }
+
+    /* HEADER */
+
+    .header {
+        background: linear-gradient(135deg, #8e24aa, #e91e63);
+        color: white;
+        padding: 20px 35px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .header h1 {
+        font-size: 26px;
+    }
+
+    .logout {
+        background: white;
+        color: #e91e63;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+    }
+
+    /* MAIN */
+
+    .container {
+        padding: 30px;
+    }
+
+    .welcome {
+        margin-bottom: 25px;
+    }
+
+    .welcome h2 {
+        color: #8e24aa;
+        margin-bottom: 8px;
+    }
+
+    /* CARDS */
+
+    .cards {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        min-width: 200px;
+        flex: 1;
+    }
+
+    .card h3 {
+        color: #777;
+        margin-bottom: 10px;
+    }
+
+    .card p {
+        font-size: 28px;
+        font-weight: bold;
+        color: #e91e63;
+    }
+
+    /* TABLE */
+
+    .users-box {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        overflow-x: auto;
+    }
+
+    .users-box h2 {
+        color: #8e24aa;
+        margin-bottom: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+    }
+
+    th {
+        background: #8e24aa;
+        color: white;
+        padding: 14px;
+        text-align: left;
+    }
+
+    td {
+        padding: 14px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    tr:hover {
+        background: #fce4ec;
+    }
+
+    /* PROFILE PHOTO */
+
+    .profile-photo {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #e91e63;
+    }
+
+    .no-photo {
+        width: 55px;
+        height: 55px;
+        border-radius: 50%;
+        background: #eee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #888;
+        font-size: 12px;
+    }
+
+    /* DELETE BUTTON */
+
+    .delete-btn {
+        background: #e53935;
+        color: white;
+        padding: 9px 15px;
+        border-radius: 7px;
+        text-decoration: none;
+        font-weight: bold;
+        display: inline-block;
+        transition: 0.2s;
+    }
+
+    .delete-btn:hover {
+        background: #c62828;
+        transform: scale(1.05);
+    }
+
+    .admin-label {
+        color: #8e24aa;
+        font-weight: bold;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 700px) {
+
+        .header {
+            padding: 15px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+        }
+
+        .container {
+            padding: 15px;
+        }
+
+    }
+
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+
+    <h1>🛡️ WomenGuard Admin</h1>
+
+    <a href="{% url 'logout' %}" class="logout">
+        Logout
+    </a>
+
+</div>
+
+
+<!-- MAIN -->
+
+<div class="container">
+
+    <div class="welcome">
+
+        <h2>👑 Admin Dashboard</h2>
+
+        <p>
+            Welcome, {{ request.user.username }}
+        </p>
+
+    </div>
+
+
+    <!-- CARDS -->
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>👥 Registered Users</h3>
+
+            <p>
+                {{ users|length }}
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>🔐 Admin Status</h3>
+
+            <p style="font-size:20px;">
+                Active
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- USERS -->
+
+    <div class="users-box">
+
+        <h2>👥 Registered Users</h2>
+
+
+        {% if users %}
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Photo</th>
+
+                    <th>Username</th>
+
+                    <th>Email</th>
+
+                    <th>Phone</th>
+
+                    <th>Emergency Contact</th>
+
+                    <th>Registered Date</th>
+
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for user in users %}
+
+                <tr>
+
+                    <!-- PHOTO -->
+
+                    <td>
+
+                        {% if user.userprofile.photo %}
+
+                        <img
+                            src="{{ user.userprofile.photo.url }}"
+                            class="profile-photo"
+                        >
+
+                        {% else %}
+
+                        <div class="no-photo">
+                            No Photo
+                        </div>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- USERNAME -->
+
+                    <td>
+                        {{ user.username }}
+                    </td>
+
+
+                    <!-- EMAIL -->
+
+                    <td>
+                        {{ user.email }}
+                    </td>
+
+
+                    <!-- PHONE -->
+
+                    <td>
+
+                        {% if user.userprofile %}
+
+                            {{ user.userprofile.phone }}
+
+                        {% else %}
+
+                            -
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- EMERGENCY CONTACT -->
+
+                    <td>
+
+                        {% if user.userprofile %}
+
+                            {{ user.userprofile.emergency_contact }}
+
+                        {% else %}
+
+                            -
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- DATE -->
+
+                    <td>
+                        {{ user.date_joined|date:"d-m-Y H:i" }}
+                    </td>
+
+
+                    <!-- ACTION -->
+
+                    <td>
+
+                        {% if user != request.user %}
+
+                        <a
+                            href="{% url 'delete_user' user.id %}"
+                            class="delete-btn"
+                            onclick="return confirm('Are you sure you want to delete this user?');"
+                        >
+                            🗑️ Delete
+                        </a>
+
+                        {% else %}
+
+                        <span class="admin-label">
+                            👑 Admin
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <p>
+            No registered users found.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+
+</html>
